@@ -11,6 +11,8 @@ Cloud dev machine (Ubuntu 24.04), driven from a phone or tablet. Installed to `~
 - Remote Control runs as the user service `claude-rc` (tmux socket `rc`). Never stop or restart it from a session: that ends the session.
 - `~/projects/devbox` is the setup kit for this machine. When you change machine-level setup (tools, services, shell, agent settings), make the same change there and commit it.
 - New sessions start in `~/projects`; `cd` into the project you are asked about.
+- Plugins: TypeScript, Python and Go language servers (use them for definitions, references and type errors), context7 (current library docs), security-guidance, frontend-design, skill-creator. Skills: `new-project`, Supabase Postgres best practices, Vercel React best practices, web design guidelines.
+- Hooks: edits are formatted when the project uses prettier/ruff/gofmt; gitleaks scans staged changes before every commit; when you stop with uncommitted changes, `mise run check` runs and you must fix failures.
 
 ## Folders and projects
 

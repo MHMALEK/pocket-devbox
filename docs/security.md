@@ -17,7 +17,7 @@ An agent that runs unattended with your logins is the main risk. Assume that any
 ## Agent settings
 
 - **Auto permission mode.** Risky actions still ask you. `disableBypassPermissionsMode` stops anyone switching to bypass mode.
-- **Guard hook.** A `PreToolUse` hook (`files/guard-bash.sh`) blocks:
+- **Guard hook.** A `PreToolUse` hook (`files/hooks/guard-bash.sh`) blocks:
   - deleting Vercel deployments or projects;
   - resetting or deleting remote Supabase databases or projects;
   - `gh repo delete`;

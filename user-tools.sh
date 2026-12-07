@@ -34,7 +34,7 @@ fi'
 export MISE_YES=1
 $MISE use -g \
   go@latest node@lts python@latest rust@latest bun@latest pnpm@latest \
-  gh@latest vercel@latest supabase@latest sops@latest age@latest fzf@latest fd@latest bat@latest yq@latest lazygit@latest lazydocker@latest
+  gh@latest vercel@latest supabase@latest sops@latest age@latest gitleaks@latest ruff@latest npm:prettier@latest npm:typescript@latest npm:typescript-language-server@latest npm:pyright@latest go:golang.org/x/tools/gopls@latest fzf@latest fd@latest bat@latest yq@latest lazygit@latest lazydocker@latest
 if [ -n "$OCI_COMPARTMENT_ID" ]; then
   uv tool install -q --force --compile-bytecode --python /usr/bin/python3.12 oci-cli
   add_block ~/.profile devbox-oci 'export OCI_CLI_AUTH=instance_principal'
