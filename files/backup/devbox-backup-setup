@@ -33,10 +33,16 @@ fi
 set -a; . /etc/devbox/backup.conf; . /etc/devbox/backup.env; set +a
 export RESTIC_PASSWORD_FILE=/etc/devbox/restic-password RESTIC_CACHE_DIR=/var/cache/restic
 if restic cat config >/dev/null 2>&1; then
-  echo "Repository found; the key works."
+  echo "Repository found; the key and password work."
+elif [ "$new_pw" = 0 ]; then
+  rm -f /etc/devbox/restic-password
+  echo "That password does not open the repository (or the key can't reach it). Nothing was changed."
+  echo "Check the password in your password manager, then run this again."
+  exit 1
 elif ! restic init; then
-  echo "Could not create the repository. If the key is limited to one bucket, create that bucket"
-  echo "in your storage provider's dashboard first, then run this again."
+  rm -f /etc/devbox/restic-password
+  echo "Could not create the repository. If the key is limited to one bucket, create that bucket first;"
+  echo "if a repository already exists there, run this again and paste its saved password."
   exit 1
 fi
 

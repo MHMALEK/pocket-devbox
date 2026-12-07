@@ -6,15 +6,17 @@
 set -euo pipefail
 . "$(cd "$(dirname "$0")" && pwd)/lib.sh"
 [ "$(id -u)" = 0 ] || { echo "Run it with sudo."; exit 1; }
+# apt must never wait for input (needrestart would otherwise suspend the run in a terminal)
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 
 DEV=dev
 DEV_UID=$(id -u "$DEV")
 REPO=${DEVBOX_REPO:-$KIT_REPO}
 KIT=/home/$DEV/projects/devbox
 ask() { [ "${DEVBOX_YES:-0}" = 1 ] && return 1; read -rp "$1 [y/N] " a; [ "${a,,}" = y ]; }
-as_dev() { # run in dev's login shell with the user systemd session available
+as_dev() { # run in dev's login shell, from dev's home, with the user systemd session available
   sudo -u "$DEV" XDG_RUNTIME_DIR=/run/user/$DEV_UID DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$DEV_UID/bus \
-    bash -lc "$1"
+    bash -lc "cd ~ && $1"
 }
 step() { printf '\n== %s\n' "$*"; }
 
@@ -26,6 +28,7 @@ if ! as_dev "gh auth status" >/dev/null 2>&1; then
   echo "Approve the GitHub login on your phone (code below)."
   as_dev "gh auth login -h github.com -p https -w -s workflow"
 fi
+as_dev "gh auth setup-git"
 if [ ! -d "$KIT/.git" ]; then
   as_dev "mkdir -p ~/projects && gh repo clone '$REPO' ~/projects/devbox"
 else

@@ -46,8 +46,9 @@ write_files:
       set -euo pipefail
       repo=${DEVBOX_REPO:-YOUR_GITHUB_USER/devbox}  # your private copy of this repo
       uid=$(id -u dev); loginctl enable-linger dev; systemctl start "user@$uid.service"
-      run() { sudo -u dev XDG_RUNTIME_DIR=/run/user/$uid bash -lc "$1"; }
+      run() { sudo -u dev XDG_RUNTIME_DIR=/run/user/$uid bash -lc "cd ~ && $1"; }
       run "gh auth status" >/dev/null 2>&1 || run "gh auth login -h github.com -p https -w -s workflow"
+      run "gh auth setup-git"
       [ -d /home/dev/projects/devbox/.git ] || run "mkdir -p ~/projects && gh repo clone $repo ~/projects/devbox"
       exec bash /home/dev/projects/devbox/bootstrap.sh
   - path: /etc/sysctl.d/60-rootless-userns.conf

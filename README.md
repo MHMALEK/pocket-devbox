@@ -156,6 +156,9 @@ No. The model runs at the provider. The VM builds, tests and serves.
 **Is it safe to give an agent my cloud logins?**
 Only partly. That's why the kit scopes access where providers allow it, blocks the worst commands, and keeps backups out of the agent's reach. Read [docs/security.md](docs/security.md) and [docs/cloud-access.md](docs/cloud-access.md) before you connect accounts.
 
+**What if the VM disappears?**
+Create a new one with the same `cloud-init.yaml`, run `sudo devbox-bootstrap`, and restore last night's backup. A rebuild drill on a fresh VM takes about 25 minutes of machine time. Run one yourself early: it's the only way to know your saved backup password actually works.
+
 **How fast is it compared with my laptop?**
 In one comparison, a 4-core Arm VM was 1.4–2.6× slower than a recent MacBook on builds, much slower on large disk writes, and faster on small-file churn. Most agent time goes to waiting for the model anyway. Measure your own with [docs/benchmarks.md](docs/benchmarks.md).
 

@@ -33,8 +33,10 @@ oci limits quota create -c "$TEN" --name agent-sandbox-caps --description "Caps 
   "zero compute quotas in compartment agent-sandbox",
   "zero compute-core quotas in compartment agent-sandbox",
   "set compute-core quota standard-a1-core-count to 2 in compartment agent-sandbox",
+  "set compute-core quota standard-a1-core-regional-count to 2 in compartment agent-sandbox",
   "zero compute-memory quotas in compartment agent-sandbox",
   "set compute-memory quota standard-a1-memory-count to 12 in compartment agent-sandbox",
+  "set compute-memory quota standard-a1-memory-regional-count to 12 in compartment agent-sandbox",
   "set block-storage quota total-storage-gb to 100 in compartment agent-sandbox",
   "zero database quotas in compartment agent-sandbox"]'
 ```
@@ -49,13 +51,15 @@ Then:
 zero compute quotas in tenancy
 zero compute-core quotas in tenancy
 set compute-core quota standard-a1-core-count to 4 in tenancy
+set compute-core quota standard-a1-core-regional-count to 4 in tenancy
 zero compute-memory quotas in tenancy
 set compute-memory quota standard-a1-memory-count to 24 in tenancy
+set compute-memory quota standard-a1-memory-regional-count to 24 in tenancy
 set block-storage quota total-storage-gb to 200 in tenancy
 zero database quotas in tenancy
 ```
 
-  Raise it temporarily when you rebuild with Replace Boot Volume, because the new boot volume needs room while the old one still exists.
+  `zero … quotas` also zeroes the regional A1 counts, so set those too or every launch fails with `QuotaExceeded … regional-count`. If you run the free E2 micro VMs, add `set compute quota vm-standard-e2-1-micro-count to 2 in tenancy` and `set compute-core quota standard-e2-micro-core-count to 2 in tenancy`. Raise the quota temporarily when you rebuild with Replace Boot Volume or launch a drill VM, because the new VM or boot volume needs room while the old one still exists.
 - **Add a budget alert.** Create one on the whole tenancy (Billing → Budgets) at a small amount. Quotas don't cover every billable service.
 
 If you reach a pay-as-you-go account's free allowance, anything the agent creates is billed.
