@@ -72,17 +72,17 @@ flowchart TB
 sequenceDiagram
   actor You as You (phone)
   participant Agent as Agent on the VM
-  participant Box as VM: code, tests, browser
+  participant VM as VM (code, tests, browser)
   participant GH as GitHub + preview
   You->>Agent: Fix the signup bug from issue 12
-  Agent->>Box: read code, plan, edit
-  Box-->>Agent: format on save, tests, type checks
-  Agent->>Box: open the page in Chromium, screenshot
+  Agent->>VM: read code, plan, edit
+  VM-->>Agent: format on save, tests, type checks
+  Agent->>VM: open the page in Chromium, screenshot
   Agent->>GH: push a branch, open a pull request
   GH-->>You: preview link, CI green
   Note over You: push notification
   You->>GH: review on the phone, merge
-  Note over Box: 03:15 backup · 04:30 updates if needed
+  Note over VM: nightly backup, updates if needed
 ```
 
 ## What's inside
