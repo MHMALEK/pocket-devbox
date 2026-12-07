@@ -1,0 +1,43 @@
+server:
+  host: 127.0.0.1
+  port: 8280
+  proxied: true
+theme:
+  background-color: 225 14 15
+  primary-color: 157 47 65
+  contrast-multiplier: 1.1
+pages:
+  - name: ${DEVBOX_NAME}
+    width: wide
+    columns:
+      - size: small
+        widgets:
+          - type: bookmarks
+            groups:
+              - title: Machine
+                links:
+                  - {title: Code (code-server), url: "https://${TS_NAME}/"}
+                  - {title: Metrics (Beszel), url: "https://${TS_NAME}:8444/"}
+                  - {title: Container logs (Dozzle), url: "https://${TS_NAME}:8445/"}
+                  - {title: Shared browser, url: "https://${TS_NAME}:8446/"}
+              - title: Clouds
+                links:
+                  - {title: GitHub, url: "https://github.com/"}
+                  - {title: Vercel, url: "https://vercel.com/dashboard"}
+                  - {title: Supabase, url: "https://supabase.com/dashboard/projects"}
+                  - {title: Oracle Cloud, url: "https://cloud.oracle.com/"}
+                  - {title: Cloudflare R2, url: "https://dash.cloudflare.com/?to=/:account/r2/overview"}
+                  - {title: Tailscale, url: "https://login.tailscale.com/admin/machines"}
+          - type: server-stats
+            servers:
+              - type: local
+                hide-mountpoints-by-default: true
+                mountpoints:
+                  "/": {name: Disk, hide: false}
+      - size: full
+        widgets:
+          #GENERATED
+          - type: docker-containers
+            sock-path: /run/user/1001/docker.sock
+            running-only: false
+            hide-by-default: false

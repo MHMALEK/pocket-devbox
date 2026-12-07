@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# One-time setup: store the storage key, create the repository, run the first backup, enable the timer.
+# Run in a terminal as ops: sudo devbox-backup-setup   (--no-first-run: enable the timer without backing up now)
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "Run it with sudo."; exit 1; }
+umask 077
+. /etc/devbox/backup.conf
+[ -n "$RESTIC_REPOSITORY" ] || { echo "Set BACKUP_REPOSITORY in config.env and rerun root-setup.sh first."; exit 1; }
+echo "Repository: $RESTIC_REPOSITORY"
+if [[ "$RESTIC_REPOSITORY" == s3:* ]]; then
+  read -rp "Access key ID: " key_id
+  read -rsp "Secret access key (hidden): " secret; echo
+  printf 'AWS_ACCESS_KEY_ID=%s\nAWS_SECRET_ACCESS_KEY=%s\n' "$key_id" "$secret" > /etc/devbox/backup.env
+  unset secret key_id
+else
+  : > /etc/devbox/backup.env  # sftp and local repositories need no key here
+fi
+chmod 600 /etc/devbox/backup.env
+
+new_pw=0
+if [ ! -s /etc/devbox/restic-password ]; then
+  read -rsp "Repository password (paste the saved one to reconnect after a rebuild, or press Enter to create a new repository): " pw; echo
+  if [ -n "$pw" ]; then
+    printf '%s' "$pw" > /etc/devbox/restic-password
+  else
+    openssl rand -base64 33 | tr -d '\n' > /etc/devbox/restic-password
+    new_pw=1
+  fi
+  unset pw
+  chmod 600 /etc/devbox/restic-password
+fi
+
+set -a; . /etc/devbox/backup.conf; . /etc/devbox/backup.env; set +a
+export RESTIC_PASSWORD_FILE=/etc/devbox/restic-password RESTIC_CACHE_DIR=/var/cache/restic
+if restic cat config >/dev/null 2>&1; then
+  echo "Repository found; the key works."
+elif ! restic init; then
+  echo "Could not create the repository. If the key is limited to one bucket, create that bucket"
+  echo "in your storage provider's dashboard first, then run this again."
+  exit 1
+fi
+
+if [ "$new_pw" = 1 ]; then
+  echo
+  echo "Repository password. Save it in your password manager now: without it, nothing can be restored."
+  echo
+  cat /etc/devbox/restic-password; echo; echo
+  read -rp "Press Enter once it is saved. " _
+  clear || true
+fi
+
+systemctl enable --now devbox-backup.timer
+if [ "${1:-}" = "--no-first-run" ]; then
+  echo "Timer enabled; no backup run now (restore first if this is a rebuild)."
+else
+  echo "Running the first backup (a few minutes)..."
+  systemctl start devbox-backup.service
+  restic snapshots --latest 1
+fi
+systemctl list-timers devbox-backup.timer --no-pager | head -2

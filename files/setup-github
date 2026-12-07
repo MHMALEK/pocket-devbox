@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# One-time GitHub login (device flow, self-refreshing token), then git identity from the account.
+set -euo pipefail
+if ! gh auth status >/dev/null 2>&1; then
+  exp=; gh auth login --help 2>/dev/null | grep -q -- --expiring && exp=--expiring
+  gh auth login -h github.com -p https -w -s workflow $exp
+fi
+# Credential helper through the mise shim, so gh upgrades don't break git
+for host in https://github.com https://gist.github.com; do
+  git config --global --unset-all "credential.$host.helper" 2>/dev/null || true
+  git config --global --add "credential.$host.helper" ""
+  git config --global --add "credential.$host.helper" "!$HOME/.local/share/mise/shims/gh auth git-credential"
+done
+login=$(gh api user -q .login); id=$(gh api user -q .id)
+git config --global user.email "${id}+${login}@users.noreply.github.com"
+echo "GitHub: $login; git email set to the noreply address"

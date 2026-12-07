@@ -1,0 +1,14 @@
+[Unit]
+Description=Beszel metrics agent (127.0.0.1:45876)
+After=beszel-hub.service docker.service
+
+[Service]
+Environment=LISTEN=127.0.0.1:45876
+Environment=DOCKER_HOST=unix:///run/user/1001/docker.sock
+EnvironmentFile=%h/.config/devbox/beszel-agent.env
+ExecStart=%h/.local/opt/beszel/beszel-agent
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

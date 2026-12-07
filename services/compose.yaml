@@ -1,0 +1,42 @@
+# Machine services that run as containers (rootless Docker, user dev).
+# Start or update: docker compose -f ~/projects/devbox/services/compose.yaml -p devbox up -d
+# Everything binds to 127.0.0.1; tailscale serve publishes it on the tailnet.
+name: devbox
+services:
+  dozzle:
+    image: amir20/dozzle:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - /run/user/1001/docker.sock:/var/run/docker.sock:ro
+    environment:
+      DOZZLE_NO_ANALYTICS: "true"
+      DOZZLE_HOSTNAME: ${DEVBOX_NAME:-devbox}
+
+  # Headful Chromium you can watch and drive from a browser (Selkies stream on :3000).
+  # The agent attaches to the same browser over CDP via the socat sidecar (127.0.0.1:9223).
+  browser:
+    image: lscr.io/linuxserver/chromium:latest
+    restart: unless-stopped
+    shm_size: 1gb
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${TZ:-Etc/UTC}
+      TITLE: ${DEVBOX_NAME:-devbox} browser
+      CHROME_CLI: --remote-debugging-port=9222 --user-data-dir=/config/cdp-profile
+    volumes:
+      - browser-config:/config
+    ports:
+      - "127.0.0.1:8380:3000"
+      - "127.0.0.1:9223:9223"
+
+  browser-cdp:
+    image: alpine/socat:latest
+    restart: unless-stopped
+    network_mode: service:browser
+    command: TCP-LISTEN:9223,fork,reuseaddr TCP:127.0.0.1:9222
+
+volumes:
+  browser-config:

@@ -1,0 +1,95 @@
+#!/usr/bin/python3
+"""Render the dashboard config from its template, adding projects, tools and backup status. Runs every few minutes."""
+import html, json, os, subprocess, time
+
+HOME = os.path.expanduser("~")
+TEMPLATE = os.path.join(HOME, ".config/glance/glance.tmpl.yml")
+OUT = os.path.join(HOME, ".config/glance/glance.yml")
+TS_NAME = os.environ.get("TS_NAME", "devbox")
+
+
+def run(cmd, cwd=None):
+    try:
+        return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=20).stdout.strip()
+    except Exception:
+        return ""
+
+
+def ago(ts):
+    d = time.time() - ts
+    for unit, s in (("d", 86400), ("h", 3600), ("m", 60)):
+        if d >= s:
+            return f"{int(d // s)}{unit} ago"
+    return "now"
+
+
+ports = {}
+try:
+    for line in open(os.path.join(HOME, ".config/devbox/ports")):
+        p, n = line.split()
+        ports[n] = p
+except FileNotFoundError:
+    pass
+
+rows = []
+root = os.path.join(HOME, "projects")
+for name in sorted(os.listdir(root)):
+    path = os.path.join(root, name)
+    if name.startswith(".") or not os.path.isdir(os.path.join(path, ".git")):
+        continue
+    branch = run(["git", "branch", "--show-current"], path) or "-"
+    dirty = len([l for l in run(["git", "status", "--porcelain"], path).splitlines() if l])
+    last = run(["git", "log", "-1", "--format=%ct|%s"], path)
+    when, subject = (last.split("|", 1) + [""])[:2] if last else ("", "")
+    remote = run(["git", "remote", "get-url", "origin"], path)
+    gh = remote.replace("git@github.com:", "https://github.com/").removesuffix(".git") if "github.com" in remote else ""
+    port = ports.get(name)
+    links = []
+    if port:
+        links.append(f'<a href="http://{html.escape(TS_NAME.split(".")[0])}:{port}" target="_blank">:{port}</a>')
+    if gh:
+        links.append(f'<a href="{html.escape(gh)}" target="_blank">GitHub</a>')
+    rows.append(
+        f"<tr><td><b>{html.escape(name)}</b></td><td>{html.escape(branch)}</td>"
+        f"<td>{'<span class=color-negative>' + str(dirty) + ' changed</span>' if dirty else 'clean'}</td>"
+        f"<td>{ago(int(when)) if when else '-'}</td><td>{html.escape(subject[:60])}</td>"
+        f"<td>{' · '.join(links)}</td></tr>"
+    )
+
+tools = []
+try:
+    for tool, versions in json.loads(run(["mise", "ls", "--current", "--json"]) or "{}").items():
+        v = versions[0].get("version", "?") if versions else "?"
+        tools.append(f"{html.escape(tool)} <span class=color-subdue>{html.escape(v)}</span>")
+except Exception:
+    pass
+
+def unit(name):
+    out = run(["systemctl", "show", name, "-p", "Result", "-p", "ExecMainExitTimestamp"])
+    kv = dict(l.split("=", 1) for l in out.splitlines() if "=" in l)
+    return kv.get("Result", "?"), kv.get("ExecMainExitTimestamp", "") or "never"
+
+b_result, b_when = unit("devbox-backup.service")
+if b_when in ("", "never", "n/a"):
+    backup = "Backup: <b class=color-negative>not run yet</b> (sudo devbox-backup-setup)"
+else:
+    css = "color-positive" if b_result == "success" else "color-negative"
+    backup = f"Backup: <b class={css}>{html.escape(b_result)}</b>, last run {html.escape(b_when)}"
+
+block = f"""<table style="width:100%;border-spacing:0 6px">
+<tr class=color-subdue><td>Project</td><td>Branch</td><td>Changes</td><td>Last commit</td><td></td><td></td></tr>
+{''.join(rows) or '<tr><td>No projects yet</td></tr>'}
+</table>
+<p class="margin-top-15 size-h5">{backup}</p>
+<p class="margin-top-10 size-h6 color-subdue">Tools: {' · '.join(tools)}</p>"""
+
+widget = ["- type: html", "  title: Projects", "  source: |"] + ["    " + l for l in block.splitlines()]
+lines = []
+for line in open(TEMPLATE).read().splitlines():
+    if line.strip() == "#GENERATED":
+        indent = line[: len(line) - len(line.lstrip())]
+        lines += [indent + w for w in widget]
+    else:
+        lines.append(line)
+with open(OUT, "w") as f:  # rewrite in place so Glance's file watcher keeps watching
+    f.write("\n".join(lines) + "\n")

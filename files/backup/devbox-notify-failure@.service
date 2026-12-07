@@ -1,0 +1,6 @@
+[Unit]
+Description=Phone alert: %i failed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/notify "devbox: %i failed" "Check: systemctl status %i" 4 warning

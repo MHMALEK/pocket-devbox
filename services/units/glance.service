@@ -1,0 +1,11 @@
+[Unit]
+Description=Glance dashboard (127.0.0.1:8280)
+
+[Service]
+EnvironmentFile=%h/.config/devbox/env
+ExecStart=%h/.local/opt/glance/glance --config %h/.config/glance/glance.yml
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Push a notification to the phone via ntfy: notify "Title" "Message" [priority 1-5] [tags]
+set -euo pipefail
+conf=/etc/devbox/ntfy.conf
+[ -r "$conf" ] || { echo "no $conf" >&2; exit 1; }
+. "$conf"
+curl -fsS -m 15 -o /dev/null \
+  -H "Title: ${1:-devbox}" -H "Priority: ${3:-3}" -H "Tags: ${4:-computer}" \
+  -d "${2:-}" "${NTFY_SERVER:-https://ntfy.sh}/$NTFY_TOPIC"

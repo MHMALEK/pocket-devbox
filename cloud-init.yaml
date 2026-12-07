@@ -1,0 +1,67 @@
+#cloud-config
+# devbox first boot: Ubuntu 24.04 (arm64 or amd64), ops with sudo, agent user dev without sudo.
+# On Oracle images the iptables firewall stays; Tailscale adds its own accept chain.
+# After boot, as ops: sudo devbox-bootstrap
+disable_root: true
+ssh_pwauth: false
+users:
+  - name: ops
+    uid: 1000
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAA... laptop"   # your public keys (laptop, phone SSH app)
+      - "ssh-ed25519 AAAA... phone"
+  - name: dev
+    uid: 1001
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAA... laptop"   # your public keys (laptop, phone SSH app)
+      - "ssh-ed25519 AAAA... phone"
+package_update: true
+package_upgrade: true
+packages:
+  - git
+  - gh
+  - tmux
+  - mosh
+  - curl
+  - ca-certificates
+  - jq
+  - ripgrep
+  - btop
+  - restic
+  - uidmap
+  - dbus-user-session
+  - build-essential
+  - postgresql-client
+  - unzip
+write_files:
+  - path: /usr/local/sbin/devbox-bootstrap
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      # First command on a fresh box, as ops: GitHub login for dev, clone the kit, run its bootstrap.
+      set -euo pipefail
+      repo=${DEVBOX_REPO:-YOUR_GITHUB_USER/devbox}  # your private copy of this repo
+      uid=$(id -u dev); loginctl enable-linger dev; systemctl start "user@$uid.service"
+      run() { sudo -u dev XDG_RUNTIME_DIR=/run/user/$uid bash -lc "$1"; }
+      run "gh auth status" >/dev/null 2>&1 || run "gh auth login -h github.com -p https -w -s workflow"
+      [ -d /home/dev/projects/devbox/.git ] || run "mkdir -p ~/projects && gh repo clone $repo ~/projects/devbox"
+      exec bash /home/dev/projects/devbox/bootstrap.sh
+  - path: /etc/sysctl.d/60-rootless-userns.conf
+    content: |
+      # rootless Docker needs unprivileged user namespaces (restricted by default on 24.04)
+      kernel.apparmor_restrict_unprivileged_userns = 0
+runcmd:
+  - export HOME=/root
+  - sysctl --system
+  - curl -fsSL https://tailscale.com/install.sh | sh
+  - curl -fsSL https://get.docker.com | sh
+  - systemctl disable --now docker.service docker.socket
+  - loginctl enable-linger dev
+  - curl -fsSL https://code-server.dev/install.sh | sh
+  - systemctl enable --now code-server@dev
+  - su - dev -c 'curl -fsSL https://claude.ai/install.sh | bash'
+  - su - dev -c 'curl -LsSf https://astral.sh/uv/install.sh | sh'

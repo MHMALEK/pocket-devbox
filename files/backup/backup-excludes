@@ -1,0 +1,16 @@
+node_modules
+.venv
+__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.next
+.nuxt
+.svelte-kit
+.turbo
+.terraform
+/home/dev/projects/*/target
+/home/dev/.claude/cache
+/home/dev/.claude/downloads
+/home/dev/.claude/shell-snapshots
+.playwright-mcp

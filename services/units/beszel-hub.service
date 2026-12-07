@@ -1,0 +1,11 @@
+[Unit]
+Description=Beszel metrics hub (127.0.0.1:8090)
+
+[Service]
+EnvironmentFile=%h/.config/devbox/beszel-hub.env
+ExecStart=%h/.local/opt/beszel/beszel serve --http 127.0.0.1:8090 --dir %h/.local/share/beszel
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

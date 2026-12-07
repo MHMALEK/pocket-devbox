@@ -1,0 +1,16 @@
+[Unit]
+Description=Remote Control server for phone sessions (tmux socket rc)
+After=default.target
+
+[Service]
+Type=forking
+WorkingDirectory=%h/projects
+ExecStart=/usr/bin/tmux -L rc new-session -d -s rc -c %h/projects "bash -lc 'exec claude remote-control --name %H --permission-mode auto'"
+ExecStop=-/usr/bin/tmux -L rc kill-server
+# The old server needs a moment to deregister; starting too early makes the new one exit
+ExecStopPost=/bin/sh %h/projects/devbox/files/wait-rc-exit.sh
+Restart=always
+RestartSec=20
+
+[Install]
+WantedBy=default.target
