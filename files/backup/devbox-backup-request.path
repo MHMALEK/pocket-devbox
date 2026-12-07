@@ -1,0 +1,9 @@
+[Unit]
+Description=Start a backup when dev asks for one (backup-now)
+
+[Path]
+PathModified=/var/lib/devbox/requests/backup
+Unit=devbox-backup.service
+
+[Install]
+WantedBy=paths.target

@@ -14,3 +14,14 @@ __pycache__
 /home/dev/.claude/downloads
 /home/dev/.claude/shell-snapshots
 .playwright-mcp
+.cache
+coverage
+test-results
+playwright-report
+.tox
+.nox
+.gradle
+/home/dev/.claude/plugins
+/home/dev/.claude/debug
+/home/dev/.local/share/code-server/User/History
+/home/dev/.local/share/code-server/User/workspaceStorage

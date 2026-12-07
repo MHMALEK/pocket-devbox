@@ -43,6 +43,19 @@ Then:
 
 - **Configure the kit.** Set `OCI_COMPARTMENT_ID` in `config.env` and rerun `user-tools.sh`. It sets `OCI_CLI_AUTH=instance_principal` and makes the sandbox the CLI's default compartment.
 - **Check it.** `oci os ns get` should succeed. Listing instances in the root compartment should fail with `NotAuthorizedOrNotFound`, which is what keeps the VM itself and anything else you run out of reach.
+- **Cap the whole account at the free allowance.** A tenancy-wide quota makes paid compute, storage and databases impossible to create. Adjust the numbers to your free allowance and what you already run:
+
+```text
+zero compute quotas in tenancy
+zero compute-core quotas in tenancy
+set compute-core quota standard-a1-core-count to 4 in tenancy
+zero compute-memory quotas in tenancy
+set compute-memory quota standard-a1-memory-count to 24 in tenancy
+set block-storage quota total-storage-gb to 200 in tenancy
+zero database quotas in tenancy
+```
+
+  Raise it temporarily when you rebuild with Replace Boot Volume, because the new boot volume needs room while the old one still exists.
 - **Add a budget alert.** Create one on the whole tenancy (Billing → Budgets) at a small amount. Quotas don't cover every billable service.
 
 If you reach a pay-as-you-go account's free allowance, anything the agent creates is billed.

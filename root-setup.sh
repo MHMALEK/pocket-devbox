@@ -54,6 +54,7 @@ cat > /etc/devbox/backup.conf <<CONF
 RESTIC_REPOSITORY="$BACKUP_REPOSITORY"
 AWS_DEFAULT_REGION=$BACKUP_REGION
 BACKUP_HOST=$DEVBOX_NAME
+BACKUP_ALERT_GB=$BACKUP_ALERT_GB
 BACKUP_PATHS="/home/dev/projects /home/dev/.claude /home/dev/.config /home/dev/.oci /home/dev/.supabase /home/dev/.local/share/com.vercel.cli /home/dev/.local/share/code-server/User"
 CONF
 install -m 755 "$here/files/backup/devbox-backup" "$here/files/backup/devbox-backup-setup" /usr/local/sbin/
@@ -63,6 +64,13 @@ install -m 644 "$here/files/backup/devbox-backup.service" \
 
 # Phone alerts through ntfy: a random topic acts as the address; subscribe to it in the ntfy app
 install -m 755 "$here/files/notify" /usr/local/bin/notify
+# On-demand backups: dev writes to a request file, a path unit starts the backup as root
+install -m 755 "$here/files/backup/backup-now" /usr/local/bin/backup-now
+install -m 644 "$here/files/backup/devbox-backup-request.path" /etc/systemd/system/
+install -d -m 755 /var/lib/devbox
+install -d -m 2770 -o root -g dev /var/lib/devbox/requests
+systemctl daemon-reload
+systemctl enable --now devbox-backup-request.path
 if [ ! -s /etc/devbox/ntfy.conf ]; then
   printf 'NTFY_SERVER=https://ntfy.sh\nNTFY_TOPIC=devbox-%s\n' "$(openssl rand -hex 12)" > /etc/devbox/ntfy.conf
 fi

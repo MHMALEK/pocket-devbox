@@ -32,6 +32,7 @@ Cloud dev machine (Ubuntu 24.04), driven from a phone or tablet. Installed to `~
 ## Backups and updates
 
 - Every night root backs up `~/projects`, `~/.claude`, `~/.config` and the cloud CLI logins with restic (encrypted). `node_modules`, `.venv`, caches and Rust `target` folders are skipped, so keep anything precious inside `~/projects`.
+- Run `backup-now` before risky local operations (database migrations, mass deletes, big refactors); it takes an extra snapshot as root. Nights with no changes create no snapshot.
 - Data inside Docker volumes is not backed up directly. For a project with a database, add an executable script at `~/.config/devbox/backup.d/<project>` that writes a dump into the project folder (gitignored). It runs as `dev`, with Docker available, right before each backup.
 - Security updates install nightly; when one needs a reboot, the machine reboots in the configured window and services come back on their own.
 

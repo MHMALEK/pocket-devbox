@@ -96,7 +96,7 @@ sequenceDiagram
 | **Visibility** | One dashboard (projects, git state, tools, backups, containers, CPU, RAM, disk), metrics with history and alerts, live container logs, push notifications to your phone |
 | **Quality gates** | Formatting on every edit, gitleaks before every commit, and `mise run check` before the agent may finish; the Explore subagent on Haiku to save usage |
 | **Safety** | An agent user without sudo; a guard hook against destructive cloud and repo commands; encrypted per-project secrets; scoped cloud access recipes |
-| **Recovery** | Nightly restic backups the agent can't delete, weekly verification, dump hooks for databases, security updates with a reboot window, and a one-command rebuild |
+| **Recovery** | Nightly restic backups the agent can't delete; no snapshot on nights without changes; `backup-now` before risky work; weekly pruning and verification; a size alert before the storage free tier runs out; database dump hooks; security updates with a reboot window; a one-command rebuild |
 
 ## Quick start
 

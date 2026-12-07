@@ -75,6 +75,13 @@ if b_when in ("", "never", "n/a"):
 else:
     css = "color-positive" if b_result == "success" else "color-negative"
     backup = f"Backup: <b class={css}>{html.escape(b_result)}</b>, last run {html.escape(b_when)}"
+try:
+    sz = json.load(open("/var/lib/devbox/backup-size.json"))
+    mb = sz["bytes"] / 1048576
+    size = f"{mb / 1024:.2f} GB" if mb >= 1024 else f"{mb:.1f} MB"
+    backup += f" · repository {size} (alert at {sz['limit_gb']} GB, free tier 10 GB)"
+except Exception:
+    pass
 
 block = f"""<table style="width:100%;border-spacing:0 6px">
 <tr class=color-subdue><td>Project</td><td>Branch</td><td>Changes</td><td>Last commit</td><td></td><td></td></tr>

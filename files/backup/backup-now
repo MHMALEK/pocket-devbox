@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Ask root to take a backup now (for example before a migration or a big refactor). Runs as dev.
+set -euo pipefail
+date -Is > /var/lib/devbox/requests/backup
+echo "Backup requested. Follow it with: journalctl -u devbox-backup -f"
